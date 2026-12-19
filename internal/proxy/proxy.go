@@ -247,8 +247,8 @@ func (p *Proxy) relayStream(c *gin.Context, resp *http.Response, req *request, r
 	c.Status(200)
 
 	var usage *rawUsage
-	var outTokens int64 // 估算的输出，拿不到真实用量时用
-	done, skipBlank := false, false
+	var outTokens int64                              // 估算的输出，拿不到真实用量时用
+	done, finished, skipBlank := false, false, false // done：收到 [DONE]；finished：收到 finish_reason
 	var readErr, writeErr error
 
 	br := bufio.NewReaderSize(resp.Body, 32<<10)
@@ -264,6 +264,9 @@ func (p *Proxy) relayStream(c *gin.Context, resp *http.Response, req *request, r
 				}
 				if code, msg := pl.miniMaxError(); code != 0 {
 					res.Error = "流式中途报错 " + msg
+				}
+				for _, ch := range pl.Choices {
+					finished = finished || ch.FinishReason != ""
 				}
 				if n := pl.tokens(); n > 0 {
 					if outTokens == 0 {
@@ -298,6 +301,12 @@ func (p *Proxy) relayStream(c *gin.Context, resp *http.Response, req *request, r
 			}
 			break
 		}
+	}
+	// MiniMax 说完就正常结束，不发 [DONE]。模型已经给了结束原因、连接也是正常关的，就算完整，
+	// 替它补上 [DONE]，应用看到的三家就一样了。只断了连接、没有结束原因的，仍然算中途断开
+	if !done && finished && readErr == nil && writeErr == nil && res.Error == "" {
+		done = true
+		_, writeErr = io.WriteString(c.Writer, "\ndata: [DONE]\n\n")
 	}
 	c.Writer.Flush()
 

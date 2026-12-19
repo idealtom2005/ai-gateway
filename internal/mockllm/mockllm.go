@@ -83,5 +83,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	} else {
 		send(last + `,"usage":` + usage + `}`)
 	}
-	send("[DONE]")
+	if !strings.HasPrefix(req.Model, "MiniMax") { // 真的 MiniMax-M3 就不发 [DONE]，说完直接结束（12/19 实测）
+		send("[DONE]")
+	}
 }

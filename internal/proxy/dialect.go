@@ -58,6 +58,8 @@ type payload struct {
 	Choices []struct {
 		Delta   outText `json:"delta"`
 		Message outText `json:"message"`
+		// 非空表示模型说完了（stop、length、tool_calls……）
+		FinishReason string `json:"finish_reason"`
 	} `json:"choices"`
 	Usage    *rawUsage `json:"usage"`
 	BaseResp *struct { // MiniMax：HTTP 状态码之外，自己的错误码放在这里

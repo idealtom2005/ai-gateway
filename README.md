@@ -56,7 +56,7 @@ curl http://localhost:8090/v1/chat/completions \
 | 上游报错 | 不算用量，占住的额度全部退回 |
 | 网关崩溃 | 重启后把超时没结算的额度释放掉 |
 
-**三家的差异收在一个文件里。** 参数名、用量字段、MiniMax 放在响应体里的错误码，都在 `internal/proxy/dialect.go`。
+**三家的差异收在一个文件里。** 参数名、用量字段、MiniMax 放在响应体里的错误码，都在 `internal/proxy/dialect.go`。另外 MiniMax 的流式回答结束时不发 `[DONE]`，网关会替它补上，应用看到的三家是一样的。
 
 **密钥。** 上游密钥用 AES-256-GCM 加密后入库，主密钥只在环境变量里。应用密钥只存 SHA-256 哈希，创建时显示一次。
 

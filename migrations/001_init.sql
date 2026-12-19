@@ -110,6 +110,8 @@ INSERT INTO model (name, provider_id, upstream_name, max_output, price_hit, pric
   ('deepseek-flash',     1, 'deepseek-flash',     8192,  0.02, 1.00, 4.00,  2),
   ('deepseek-v4-pro',    1, 'deepseek-v4-pro',    8192,  0.15, 4.50, 13.50, 2),
   ('kimi-k3',            2, 'kimi-k3',            16384, 0,    0,    0,     1),
+  ('kimi-k2.6',          2, 'kimi-k2.6',          8192,  0,    0,    0,     1), -- 便宜、能关思考，但官方说 2026 年 12 月底下线
+  ('MiniMax-M3',         3, 'MiniMax-M3',         8192,  0.42, 2.10, 8.40,  1),
   ('MiniMax-M4',         3, 'MiniMax-M4',         16384, 0.30, 5.00, 20.00, 1),
   ('MiniMax-M3.1-Flash', 3, 'MiniMax-M3.1-Flash', 16384, 0.10, 1.00, 4.00,  1);
 
