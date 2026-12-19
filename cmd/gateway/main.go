@@ -19,7 +19,15 @@ import (
 
 func main() {
 	initEnv := flag.Bool("init-env", false, "生成一份随机密码和密钥的 .env 就退出")
+	impKeys := flag.Bool("import-keys", false, "把 .env 里填的三家 API 密钥加密存进库，然后清空 .env 里的原文")
 	flag.Parse()
+	if *impKeys {
+		if err := importKeys(".env"); err != nil {
+			slog.Error("没有导入完", "err", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *initEnv {
 		if err := config.InitEnv(".env"); err != nil {
 			slog.Error("没有生成 .env", "err", err)
