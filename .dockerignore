@@ -1,0 +1,7 @@
+.git
+docs
+web
+*.md
+.env
+.env.*
+bin

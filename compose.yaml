@@ -1,0 +1,68 @@
+# 一条命令启动：docker compose up -d --build
+#   管理页面 http://localhost:8001   网关接口 http://localhost:8090/v1   MySQL 127.0.0.1:3308
+# 先准备 .env（见 .env.example）。想用假的大模型试，加 --profile mock（端口 8091）。
+name: ai-gateway
+
+services:
+  mysql:
+    image: mysql:8.4
+    # 单机没有从库，关掉 binlog，每次提交少刷一次盘。要做主从或按时间点恢复时再打开
+    command: ["--skip-log-bin"]
+    ports:
+      - "127.0.0.1:3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root       # 只用于本地开发，端口也只对本机开放
+      MYSQL_DATABASE: ai_gateway
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  gateway:
+    build: .
+    image: ai-gateway
+    ports:
+      - "8090:8090"
+    environment:
+      # interpolateParams：参数在客户端填好一次发过去，不用先 PREPARE 再执行，每条 SQL 少一次来回
+      MYSQL_DSN: "root:root@tcp(mysql:3306)/ai_gateway?charset=utf8mb4&parseTime=True&loc=Local&interpolateParams=true"
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?先准备 .env，见 .env.example}
+      JWT_SECRET: ${JWT_SECRET:?先准备 .env，见 .env.example}
+      MASTER_KEY: ${MASTER_KEY:?先准备 .env，见 .env.example}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- localhost:8090/healthz > /dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    stop_grace_period: 35s            # 停的时候等进行中的回答说完（程序里最多等 30 秒）
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: ai-gateway-web
+    ports:
+      - "8001:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mockllm:
+    image: ai-gateway
+    command: ["./mockllm"]
+    ports:
+      - "127.0.0.1:8091:8091"
+    profiles: ["mock"]
+
+volumes:
+  mysql_data:

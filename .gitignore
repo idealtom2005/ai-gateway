@@ -1,0 +1,12 @@
+*.exe
+*.test
+*.out
+/bin/
+.env
+.env.*
+!.env.example
+node_modules/
+web/dist/
+*.log
+.idea/
+.vscode/
