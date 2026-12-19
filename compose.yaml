@@ -28,7 +28,7 @@ services:
     build: .
     image: ai-gateway
     ports:
-      - "8090:8090"
+      - "127.0.0.1:8090:8090"
     environment:
       # interpolateParams：参数在客户端填好一次发过去，不用先 PREPARE 再执行，每条 SQL 少一次来回
       MYSQL_DSN: "root:root@tcp(mysql:3306)/ai_gateway?charset=utf8mb4&parseTime=True&loc=Local&interpolateParams=true"
@@ -51,7 +51,7 @@ services:
     build: ./web
     image: ai-gateway-web
     ports:
-      - "8001:80"
+      - "127.0.0.1:8001:80"
     depends_on:
       gateway:
         condition: service_healthy

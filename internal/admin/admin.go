@@ -98,7 +98,8 @@ func (a *Admin) auth(c *gin.Context) {
 
 // ---------- 用量 ----------
 
-type sums struct {
+// Sums 要大写开头：下面把它嵌进别的结构体，GORM 只会填导出的嵌入字段
+type Sums struct {
 	Requests int64           `json:"requests"`
 	Tokens   int64           `json:"tokens"`
 	Cost     decimal.Decimal `json:"cost"`
@@ -115,16 +116,16 @@ func (a *Admin) overview(c *gin.Context) {
 	db := a.db.WithContext(c.Request.Context()).Table("request_log")
 
 	var out struct {
-		Today      sums `json:"today"`
-		Month      sums `json:"month"`
+		Today      Sums `json:"today"`
+		Month      Sums `json:"month"`
 		ByProvider []struct {
 			ProviderID uint64 `json:"provider_id"`
-			sums
+			Sums
 		} `json:"by_provider"`
 		Daily []struct {
 			Day        string `json:"day"`
 			ProviderID uint64 `json:"provider_id"`
-			sums
+			Sums
 		} `json:"daily"`
 	}
 	err := errors.Join(

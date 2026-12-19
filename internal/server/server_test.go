@@ -372,7 +372,7 @@ func TestAdmin(t *testing.T) {
 	if out := e.admin("GET", "/api/apps", "", 200, nil); strings.Contains(out, "hash") {
 		t.Error("应用列表露了哈希：", out)
 	}
-	if out := e.admin("GET", "/api/overview", "", 200, nil); !strings.Contains(out, `"tokens":105`) {
+	if out := e.admin("GET", "/api/overview", "", 200, nil); strings.Count(out, `"tokens":105`) != 4 { // 今天、本月、按家、按天
 		t.Error("总览不对：", out)
 	}
 	if out := e.admin("GET", "/api/usage", "", 200, nil); !strings.Contains(out, `"used":105`) {
